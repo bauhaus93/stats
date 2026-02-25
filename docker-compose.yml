@@ -1,0 +1,52 @@
+networks:
+  stats:
+
+services:
+  postgres:
+    image: postgres:latest
+    container_name: stats_postgres
+    restart: always
+    shm_size: 256mb
+    env_file: .env
+    networks:
+      - stats
+    volumes:
+      - postgres_db:/var/lib/postgresql
+
+  stats_server:
+    image: stats_server:latest
+    container_name: stats_server
+    networks:
+      - stats
+    env_file: .env
+    ports:
+      - 3000:3000
+    depends_on:
+      postgres:
+        restart: true
+        condition: service_started
+
+      #   restart: always
+      #   healthcheck:
+      #     test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
+      #     interval: 10s
+      #     retries: 5
+      #   ports:
+      #     - 3000:3000
+      #   logging:
+      #     driver: "json-file"
+      #     options:
+      #       max-size: "100m"
+      #       max-file: "5"
+      #   depends_on:
+      #     dawarich_db:
+      #       condition: service_healthy
+      #       restart: true
+      #   deploy:
+      #     resources:
+      #       limits:
+      #         cpus: '0.50'    # Limit CPU usage to 50% of one core
+      #         memory: '4G'    # Limit memory usage to 4GB
+
+volumes:
+  postgres_db:
